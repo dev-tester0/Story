@@ -1,0 +1,11 @@
+import Dashboard from "@/components/Dashboard";
+
+export default function Home() {
+  return (
+    <div className="min-h-screen bg-zinc-50 dark:bg-black font-sans">
+      <main className="flex w-full justify-center">
+        <Dashboard />
+      </main>
+    </div>
+  );
+}
