@@ -1,89 +1,33 @@
 <?php
-// Mock Data for Pharmacy Inventory
-$inventory = [
-    [
-        "id" => "MED-001",
-        "name" => "Amoxicillin 500mg",
-        "category" => "Antibiotics",
-        "stockLevel" => 450,
-        "price" => 12.99,
-        "status" => "In Stock",
-        "expirationDate" => "2025-10-15"
-    ],
-    [
-        "id" => "MED-002",
-        "name" => "Ibuprofen 400mg",
-        "category" => "Pain Relief",
-        "stockLevel" => 45,
-        "price" => 8.50,
-        "status" => "Low Stock",
-        "expirationDate" => "2026-02-20"
-    ],
-    [
-        "id" => "MED-003",
-        "name" => "Lisinopril 10mg",
-        "category" => "Cardiovascular",
-        "stockLevel" => 0,
-        "price" => 15.75,
-        "status" => "Out of Stock",
-        "expirationDate" => "2024-11-30"
-    ],
-    [
-        "id" => "MED-004",
-        "name" => "Metformin 500mg",
-        "category" => "Diabetes",
-        "stockLevel" => 320,
-        "price" => 9.25,
-        "status" => "In Stock",
-        "expirationDate" => "2025-08-10"
-    ],
-    [
-        "id" => "MED-005",
-        "name" => "Omeprazole 20mg",
-        "category" => "Gastrointestinal",
-        "stockLevel" => 25,
-        "price" => 14.00,
-        "status" => "Low Stock",
-        "expirationDate" => "2025-05-05"
-    ],
-    [
-        "id" => "MED-006",
-        "name" => "Amlodipine 5mg",
-        "category" => "Cardiovascular",
-        "stockLevel" => 150,
-        "price" => 11.50,
-        "status" => "In Stock",
-        "expirationDate" => "2026-01-12"
-    ],
-    [
-        "id" => "MED-007",
-        "name" => "Sertraline 50mg",
-        "category" => "Antidepressants",
-        "stockLevel" => 85,
-        "price" => 18.20,
-        "status" => "In Stock",
-        "expirationDate" => "2025-09-22"
-    ]
-];
+require_once 'db.php';
 
 // Handle search
 $searchTerm = isset($_GET['search']) ? trim($_GET['search']) : '';
+$params = [];
 
-$filteredInventory = array_filter($inventory, function($item) use ($searchTerm) {
-    if (empty($searchTerm)) return true;
-    $term = strtolower($searchTerm);
-    return strpos(strtolower($item['name']), $term) !== false ||
-           strpos(strtolower($item['id']), $term) !== false ||
-           strpos(strtolower($item['category']), $term) !== false;
-});
+$query = "SELECT * FROM medicines";
+if (!empty($searchTerm)) {
+    $query .= " WHERE name LIKE ? OR item_id LIKE ? OR category LIKE ?";
+    $likeTerm = "%$searchTerm%";
+    $params = [$likeTerm, $likeTerm, $likeTerm];
+}
+$query .= " ORDER BY name ASC";
 
-// Calculate stats
-$totalItems = count($inventory);
-$totalValue = array_reduce($inventory, function($carry, $item) {
-    return $carry + ($item['price'] * $item['stockLevel']);
-}, 0);
-$lowStockItems = count(array_filter($inventory, fn($item) => $item['status'] === "Low Stock"));
-$outOfStockItems = count(array_filter($inventory, fn($item) => $item['status'] === "Out of Stock"));
+$stmt = $pdo->prepare($query);
+$stmt->execute($params);
+$filteredInventory = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// Calculate stats globally
+$statsQuery = $pdo->query("SELECT COUNT(*) as totalItems, SUM(price * stockLevel) as totalValue FROM medicines");
+$globalStats = $statsQuery->fetch(PDO::FETCH_ASSOC);
+$totalItems = $globalStats['totalItems'] ?? 0;
+$totalValue = $globalStats['totalValue'] ?? 0.0;
+
+$lowStockStmt = $pdo->query("SELECT COUNT(*) FROM medicines WHERE status = 'Low Stock'");
+$lowStockItems = $lowStockStmt->fetchColumn() ?? 0;
+
+$outOfStockStmt = $pdo->query("SELECT COUNT(*) FROM medicines WHERE status = 'Out of Stock'");
+$outOfStockItems = $outOfStockStmt->fetchColumn() ?? 0;
 
 function getStatusColor($status) {
     switch ($status) {
@@ -215,10 +159,10 @@ function getStatusColor($status) {
                                 class="block w-full pl-10 pr-3 py-2 border border-zinc-300 dark:border-zinc-700 rounded-lg bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent sm:text-sm"
                             />
                         </form>
-                        <button class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
+                        <a href="add.php" class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
                             <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                             Add Medicine
-                        </button>
+                        </a>
                     </div>
                 </div>
 
@@ -232,12 +176,13 @@ function getStatusColor($status) {
                                 <th class="py-4 px-4 font-semibold text-zinc-900 dark:text-zinc-50">Price</th>
                                 <th class="py-4 px-4 font-semibold text-zinc-900 dark:text-zinc-50">Status</th>
                                 <th class="py-4 px-4 font-semibold text-zinc-900 dark:text-zinc-50">Expiry Date</th>
+                                <th class="py-4 px-4 font-semibold text-zinc-900 dark:text-zinc-50">Actions</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-zinc-200 dark:divide-zinc-800">
                             <?php if (empty($filteredInventory)): ?>
                                 <tr>
-                                    <td colspan="6" class="py-8 text-center text-zinc-500 dark:text-zinc-400">
+                                    <td colspan="7" class="py-8 text-center text-zinc-500 dark:text-zinc-400">
                                         No items found matching your search.
                                     </td>
                                 </tr>
@@ -246,7 +191,7 @@ function getStatusColor($status) {
                                     <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors">
                                         <td class="py-4 px-4">
                                             <p class="font-medium text-zinc-900 dark:text-zinc-100"><?= htmlspecialchars($item['name']) ?></p>
-                                            <p class="text-xs text-zinc-500 dark:text-zinc-400"><?= htmlspecialchars($item['id']) ?></p>
+                                            <p class="text-xs text-zinc-500 dark:text-zinc-400"><?= htmlspecialchars($item['item_id']) ?></p>
                                         </td>
                                         <td class="py-4 px-4 text-zinc-600 dark:text-zinc-300"><?= htmlspecialchars($item['category']) ?></td>
                                         <td class="py-4 px-4 text-zinc-600 dark:text-zinc-300"><?= htmlspecialchars($item['stockLevel']) ?></td>
@@ -257,6 +202,13 @@ function getStatusColor($status) {
                                             </span>
                                         </td>
                                         <td class="py-4 px-4 text-zinc-600 dark:text-zinc-300"><?= htmlspecialchars($item['expirationDate']) ?></td>
+                                        <td class="py-4 px-4 text-zinc-600 dark:text-zinc-300 flex items-center gap-3">
+                                            <a href="edit.php?id=<?= $item['id'] ?>" class="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 text-sm font-medium">Edit</a>
+                                            <form method="POST" action="delete.php" class="inline" onsubmit="return confirm('Are you sure you want to delete this item?');">
+                                                <input type="hidden" name="id" value="<?= $item['id'] ?>">
+                                                <button type="submit" class="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 text-sm font-medium">Delete</button>
+                                            </form>
+                                        </td>
                                     </tr>
                                 <?php endforeach; ?>
                             <?php endif; ?>
