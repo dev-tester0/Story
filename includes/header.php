@@ -37,7 +37,7 @@ $is_partner_active = ($current_page == 'partner.php');
             <ul class="nav-links">
                 <li class="<?= ($current_page == 'index.php') ? 'active' : '' ?>"><a href="index.php">Home</a></li>
 
-                <li class="nav-item-dropdown">
+                <li class="nav-item-dropdown" onclick="this.classList.toggle('active-dropdown')">
                     <a href="javascript:void(0);" class="<?= $is_solutions_active ? 'active' : '' ?>">Solutions </a>
                     <div class="mega-dropdown-grid">
                         <a href="solutions.php" class="dropdown-grid-card">
@@ -57,7 +57,7 @@ $is_partner_active = ($current_page == 'partner.php');
 
                 <li class="<?= ($current_page == 'carbon-credits.php') ? 'active' : '' ?>"><a href="carbon-credits.php">Carbon Credits</a></li>
 
-                <li class="nav-item-dropdown">
+                <li class="nav-item-dropdown" onclick="this.classList.toggle('active-dropdown')">
                     <a href="javascript:void(0);" class="<?= $is_tech_active ? 'active' : '' ?>">Technology </a>
                     <div class="mega-dropdown-grid">
                         <a href="technology.php" class="dropdown-grid-card">
@@ -73,7 +73,7 @@ $is_partner_active = ($current_page == 'partner.php');
 
                 <li class="<?= ($current_page == 'impact.php') ? 'active' : '' ?>"><a href="impact.php">Impact</a></li>
 
-                <li class="nav-item-dropdown">
+                <li class="nav-item-dropdown" onclick="this.classList.toggle('active-dropdown')">
                     <a href="javascript:void(0);" class="<?= $is_about_active ? 'active' : '' ?>">About </a>
                     <div class="mega-dropdown-grid">
                         <a href="about.php" class="dropdown-grid-card">
@@ -105,34 +105,14 @@ $is_partner_active = ($current_page == 'partner.php');
     </div>
 </header>
 <div style="height: 75px;"></div>
-
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const hamburger = document.getElementById('hamburger-menu');
     const navContainer = document.getElementById('desktop-nav-container');
-    const dropdownLinks = document.querySelectorAll('.nav-item-dropdown > a');
 
     hamburger.addEventListener('click', function() {
-        this.classList.toggle('open');
+        hamburger.classList.toggle('open');
         navContainer.classList.toggle('active');
-    });
-
-    dropdownLinks.forEach(link => {
-        link.addEventListener('click', function(e) {
-            if (window.innerWidth <= 768) {
-                e.preventDefault();
-                const parent = this.parentElement;
-
-                // Optional: close other dropdowns
-                document.querySelectorAll('.nav-item-dropdown').forEach(dropdown => {
-                    if (dropdown !== parent) {
-                        dropdown.classList.remove('active-dropdown');
-                    }
-                });
-
-                parent.classList.toggle('active-dropdown');
-            }
-        });
     });
 });
 </script>

@@ -301,7 +301,7 @@ header {
         gap: 24px;
         z-index: 1010;
         box-shadow: 0 20px 40px rgba(0,0,0,0.9);
-        height: calc(100vh - 75px);
+        max-height: calc(100vh - 75px);
         overflow-y: auto;
     }
 
@@ -361,12 +361,6 @@ header {
         background: transparent;
         padding: 8px 0 0 16px;
         display: none;
-        animation: fadeIn 0.3s ease;
-    }
-
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(-5px); }
-        to { opacity: 1; transform: translateY(0); }
     }
 
     .nav-item-dropdown.active-dropdown .mega-dropdown-grid {
@@ -384,11 +378,8 @@ header {
     }
 
     .dropdown-grid-card {
-        background: rgba(21, 183, 158, 0.05) !important;
+        background: rgba(255, 255, 255, 0.03) !important;
         border: 1px solid rgba(255, 255, 255, 0.05) !important;
-        border-left: 2px solid var(--accent-emerald) !important;
-        border-radius: 0 8px 8px 0;
-        margin-bottom: 8px;
     }
 
     /* 3. Hero & Stats */
@@ -439,23 +430,22 @@ header {
         display: flex !important;
         overflow-x: auto;
         scroll-snap-type: x mandatory;
-        padding-bottom: 16px;
-        flex-wrap: nowrap;
         gap: 16px !important;
         margin-top: 40px !important;
         padding-top: 20px !important;
-        -ms-overflow-style: none;  /* IE and Edge */
-        scrollbar-width: none;  /* Firefox */
+        padding-bottom: 16px !important;
+        -ms-overflow-style: none;
+        scrollbar-width: none;
     }
-
     .data-stats-row::-webkit-scrollbar {
         display: none;
     }
 
     .stat-card-node {
         padding: 24px !important;
-        flex: 0 0 85%;
-        scroll-snap-align: center;
+        min-width: 280px;
+        scroll-snap-align: start;
+        flex-shrink: 0;
     }
 
     .stat-card-val {
@@ -473,14 +463,31 @@ header {
         gap: 8px !important;
     }
 
+    .asymmetric-matrix-engine {
+        display: flex !important;
+        flex-direction: row !important;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 16px !important;
+        padding-bottom: 16px !important;
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+    .asymmetric-matrix-engine::-webkit-scrollbar {
+        display: none;
+    }
+
     .matrix-row-split {
-        grid-template-columns: 1fr !important;
+        display: flex !important;
         gap: 16px !important;
     }
 
     .framework-glass-card {
+        min-width: 300px;
         min-height: 300px !important;
         padding: 24px !important;
+        scroll-snap-align: start;
+        flex-shrink: 0;
     }
 
     .card-inner-overlay {
@@ -494,22 +501,16 @@ header {
         gap: 40px !important;
     }
 
-    .sprouts-visual-wrapper {
-        overflow: visible !important;
-    }
-
     .sprouts-visual-wrapper img {
-        aspect-ratio: 1/1 !important;
-        border-radius: 16px;
+        aspect-ratio: 3/2 !important;
     }
 
     .metric-square-card {
         width: 100px !important;
         height: 100px !important;
-        bottom: -20px !important;
-        right: 20px !important;
+        bottom: 16px !important;
+        right: 16px !important;
         padding: 12px !important;
-        z-index: 10;
     }
 
     .metric-square-card .value {
@@ -521,20 +522,19 @@ header {
         display: flex !important;
         overflow-x: auto;
         scroll-snap-type: x mandatory;
-        padding-bottom: 24px;
-        flex-wrap: nowrap;
         gap: 16px !important;
+        padding-bottom: 16px !important;
         -ms-overflow-style: none;
         scrollbar-width: none;
     }
-
     .intelligence-deck::-webkit-scrollbar {
         display: none;
     }
 
     .intel-card {
-        flex: 0 0 85%;
-        scroll-snap-align: center;
+        min-width: 300px;
+        scroll-snap-align: start;
+        flex-shrink: 0;
     }
 
     .intel-deck-wrapper {
